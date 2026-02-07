@@ -1,57 +1,63 @@
-# LM35 Temperature Meter  
+# GPU fan controller
 
-This project demonstrates how to use the **LM35 temperature sensor** with Arduino to measure temperature accurately. The measured values can be displayed on a Serial Monitor, LCD, or even used to trigger fans/cooling systems (like a GPU cooling controller).  
+Measures a heatsink and speeds up a PC fan as it warms, quietly.
 
----
+**[Try it in your browser](https://nodenexus.github.io/Temperature_meter_GPU/)**
 
-## 📑 Table of Contents  
-- [Introduction](#introduction)  
-- [Features](#features)  
-- [Hardware Requirements](#hardware-requirements)  
-- [Circuit Setup](#circuit-setup)  
-- [Code Upload](#code-upload)  
-- [Working Principle](#working-principle)  
-- [Applications](#applications)  
-- [Contributing](#contributing)  
+[![GPU fan controller, shown in its browser demo](https://nodenexus.github.io/Temperature_meter_GPU/preview.png)](https://nodenexus.github.io/Temperature_meter_GPU/)
 
----
+## What it does
 
-## 📝 Introduction  
-The **LM35** is a precision integrated-circuit temperature sensor whose output voltage is linearly proportional to the Celsius temperature. It provides a simple and cost-effective solution for temperature measurement in electronics and IoT projects.  
+- Starts the fan at 35 °C, reaches full speed at 60 °C and stops below 32 °C.
+- Drives the fan at 25 kHz, as PC fans expect, so it does not whine.
+- Reads the sensor in steps of about 0.1 °C.
+- Runs the fan at full speed when the sensor fails, because too much cooling is the safe mistake.
 
-When connected to an **Arduino**, the LM35 can monitor real-time temperature values, which can be used for:  
-- Displaying on Serial Monitor or LCD  
-- Controlling cooling fans (like GPU/CPU systems)  
-- Safety shutdowns in overheating conditions  
+## Parts
 
----
+- Arduino Uno
+- LM35 temperature sensor
+- 4-pin PC fan and a 12 V supply
+- 16×2 LCD (parallel)
+- 10 kΩ potentiometer for the contrast
 
-## 🚀 Features  
-- Simple analog interface with Arduino  
-- Linear output: 10mV per °C  
-- Accuracy of ±0.5°C at room temperature  
-- Low cost and low power consumption  
-- Can be expanded for fan control / GPU temperature monitoring  
+## Wiring
 
----
+| Part | Pin | Board |
+|---|---|---|
+| LM35 | OUT | A0 |
+| Fan | PWM (4th wire) | D9 |
+| LCD | RS, EN | D12, D11 |
+| LCD | D4 to D7 | D5, D4, D3, D2 |
 
-## 🔌 Hardware Requirements  
-- Arduino UNO / Nano / ESP8266  
-- LM35 Temperature Sensor  
-- Jumper Wires  
-- Breadboard  
-- (Optional) 16x2 LCD or OLED Display  
-- (Optional) Relay + Fan for cooling control  
+The fan runs from 12 V. Join the 12 V ground to the Arduino ground. Sensor and display take 5 V, and the display's RW pin goes to GND.
 
----
+## Build it
 
-## 🛠 Circuit Setup  
-LM35 Pinout:  
+1. Open `Temp_gpu.ino` in the Arduino IDE, choose the board **Arduino Uno** and upload.
+2. Fix the LM35 to the heatsink with thermal tape, away from the fan's airflow.
 
-| LM35 Pin | Connection |  
-|----------|------------|  
-| VCC      | 5V         |  
-| GND      | GND        |  
-| OUT      | A0 (Arduino Analog Pin) |  
+Libraries, from the Arduino Library Manager: LiquidCrystal 1.0.7.
 
----
+## Settings
+
+At the top of `Temp_gpu.ino`:
+
+| Setting | Default | What it does |
+|---|---|---|
+| `FAN_START_C`, `FAN_FULL_C` | 35, 60 | Where the fan starts and where it reaches full speed. |
+| `FAN_STOP_C` | 32 | Lower than the start, so the fan does not stutter. |
+| `MIN_FAN_PCT` | 30 | Slowest speed that still turns your fan. |
+
+## Tested
+
+The sketch compiles for the **Arduino Uno** (arduino:avr 1.8.8), and GitHub compiles it again on every push. The code was rewritten in December 2026 and has not run on a real board since. Check the wiring and try it without a load first.
+
+## Good to know
+
+- It measures the outside of the heatsink. The chip inside is hotter.
+- The LM35 connected this way reads from about 2 °C to 107 °C.
+
+## Licence
+
+[MIT](LICENSE)
